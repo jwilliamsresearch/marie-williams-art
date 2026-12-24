@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Piece from '../components/Piece.astro';
+const s = '(max-width: 820px) 92vw, 46vw';
+---
+<Base wall="paper" theme="#e6e7e2" title="Early drawings, Marie Williams" description="Early drawings by Marie Williams: beds, chairs, curtains and wardrobes on graph and lined paper, made in response to the fragility of memory.">
+  <div class="room paper early">
+    <header>
+      <h1>Early drawings</h1>
+      <p>Before the landscapes, Marie drew the insides of houses. These drawings were first shown online in 2015.</p>
+    </header>
+    <Piece id="curtains" class="e1" sizes={s} />
+    <Piece id="room" class="e2" sizes={s} />
+    <Piece id="skirts" class="e3" sizes="(max-width: 820px) 70vw, 28vw" />
+    <blockquote class="q1">
+      <p>My work examines the recurring theme of memory, the way in which we piece together fragments of information.</p>
+    </blockquote>
+    <Piece id="yellow" class="e4" sizes={s} />
+    <Piece id="bed" class="e5" sizes={s} />
+    <Piece id="falling" class="e6" sizes="(max-width: 820px) 70vw, 28vw" />
+    <Piece id="family" class="e7" sizes={s} />
+    <blockquote class="q2">
+      <p>Graph and lined paper are my preferred surfaces and marks have been made by drawing blind onto carbon paper. This process leaves intended marks and others by chance which creates an uncertain outcome, variables that are out of my control.</p>
+      <footer>Marie Williams, 2015</footer>
+    </blockquote>
+    <Piece id="chairs" class="e8" sizes={s} />
+    <Piece id="bedChair" class="e9" sizes={s} />
+    <Piece id="circles" class="e10" sizes={s} />
+    <Piece id="hang" class="e11" sizes="(max-width: 820px) 92vw, 60vw" note="Her drawings on a gallery wall, with the ladder still out." />
+  </div>
+</Base>

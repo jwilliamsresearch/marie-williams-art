@@ -1,0 +1,18 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { works, type Work, type WorkId } from '../data/works';
+interface Props { id: WorkId; sizes: string; widths?: number[]; class?: string; note?: string }
+const { id, sizes, widths = [500, 900, 1400, 2048], class: cls, note } = Astro.props;
+const w: Work = works[id];
+const own = w.img.width;
+const full = await getImage({ src: w.img, width: own, quality: 90 });
+const facts = [w.medium, w.size, w.year].filter(Boolean).join(', ');
+---
+<figure class={cls}>
+  <a class="piece" href={full.src} data-w={own} data-h={w.img.height}>
+    <Image src={w.img} widths={[...widths.filter((x) => x < own), own]} sizes={sizes} quality={84} alt={w.alt} />
+  </a>
+  {(w.title || facts || note) && (
+    <figcaption>{w.title && <cite>{w.title}</cite>}{w.title && facts && <br />}{facts}{note}</figcaption>
+  )}
+</figure>

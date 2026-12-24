@@ -1,0 +1,198 @@
+/* Wall colours are sampled from the paintings: cloud, storm, charcoal-and-peach, graph paper. */
+:root {
+  --cloud: #cdd1d6;
+  --umber: #2f2629;
+  --storm: #20261f;
+  --straw: #ddd5b8;
+  --dusk: #b9ada0;
+  --soot: #1a1917;
+  --paper: #e6e7e2;
+  --reed: #c58b14;
+  --wall: var(--cloud);
+  --ink: var(--umber);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --face: 'Linden Hill', 'Iowan Old Style', Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 1.3125rem/1.45 var(--face);
+  transition: background-color 1.1s ease;
+}
+body[data-room='storm'] { --wall: var(--storm); }
+body[data-room='dusk'] { --wall: var(--dusk); }
+body[data-room='paper'] { --wall: var(--paper); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+a:hover { text-decoration-color: var(--reed); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: var(--gutter); top: 1rem; z-index: 5; }
+
+/* ---- Opening: the label stands beside the painting, never on it ---- */
+.river { position: relative; }
+.stage { display: grid; grid-template-columns: minmax(21rem, 31%) 1fr; min-height: 100svh; }
+.label { position: relative; padding: var(--gutter); padding-right: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }
+nav { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; }
+nav a { text-decoration: none; padding: .3rem 0; }
+nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; }
+nav a:hover { text-decoration-color: var(--reed); text-decoration-thickness: 2px; }
+.label h1 { font-weight: 400; font-size: clamp(3.6rem, 7.1vw, 8rem); line-height: .84; letter-spacing: -.025em; margin-left: -.04em; }
+.label h1 span { display: block; }
+.says p { max-width: 21ch; font-size: clamp(1.45rem, 2vw, 2.1rem); line-height: 1.24; text-wrap: pretty; }
+.says .first p { font-size: 1.3125rem; line-height: 1.45; max-width: 24ch; margin-top: 1.6rem; }
+.view { position: relative; }
+.view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.view figure { padding: var(--gutter) var(--gutter) var(--gutter) 0; display: grid; gap: 1rem; }
+
+.live .river { height: 560svh; }
+.live .stage { position: sticky; top: 0; height: 100svh; }
+.live .view canvas { display: block; }
+.live .view figure { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.live .says { position: relative; flex: 1; }
+.live .says > div { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity .55s ease; }
+.live .says > .on { opacity: 1; }
+.live .says > div:not(.on) { pointer-events: none; }
+.live .says > div:not(.on) a { visibility: hidden; }
+.says .look { font-size: 1.3125rem; margin-top: 1rem; }
+.look .piece { display: inline; }
+.says > div + div { margin-top: 1.5rem; }
+
+/* ---- Rooms ---- */
+.label { transition: color 1.1s ease; }
+body[data-room='storm'] .label { color: var(--straw); }
+.room { padding: clamp(6rem, 17vh, 12rem) var(--gutter); }
+.still .storm { background: var(--storm); }
+.still .dusk { background: var(--dusk); }
+.still .paper { background: var(--paper); isolation: isolate; }
+.storm { color: var(--straw); }
+.dusk { color: var(--soot); }
+.paper { color: var(--soot); }
+figcaption { margin-top: 1rem; max-width: 34ch; }
+.room.storm > figure { width: min(100%, calc(84svh * 1.5235)); margin-left: auto; }
+.pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(2rem, 7vw, 8rem); align-items: center; }
+
+.room h1, .room h2, .cv h2 { font-weight: 400; font-size: clamp(2.4rem, 4.6vw, 5rem); line-height: .98; letter-spacing: -.018em; text-wrap: balance; }
+/* She drew on graph paper, so this wall is ruled in 5 mm squares. */
+.paper {
+  position: relative;
+}
+.paper::before {
+  --sq: 19px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(#7d93a02e 1px, transparent 1px), linear-gradient(90deg, #7d93a02e 1px, transparent 1px);
+  background-size: var(--sq) var(--sq);
+  transition: opacity 1.1s ease;
+}
+html:not(.still) body:not([data-room='paper']) .paper::before { opacity: 0; }
+.sheets { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2rem, 5vw, 5rem) 2rem; }
+.sheets header { grid-column: 1 / 6; align-self: end; }
+.sheets header p { margin-top: 1.5rem; max-width: 32ch; }
+.sheets .a { grid-column: 6 / 13; }
+.sheets .b { grid-column: 2 / 6; }
+.sheets .c { grid-column: 7 / 11; margin-top: 5rem; }
+
+.about { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2rem; }
+.about h2 { grid-column: 1 / 5; }
+.about div { grid-column: 6 / 12; display: grid; gap: 1.1em; max-width: 38em; }
+.about div p:first-child { font-size: clamp(1.6rem, 2.2vw, 2.2rem); line-height: 1.25; }
+
+/* ---- Works open in the viewer ---- */
+.piece { display: block; cursor: zoom-in; }
+.piece img { width: 100%; }
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: var(--wall); color: var(--ink); overflow: hidden; }
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.viewer::backdrop { background: var(--wall); }
+body[data-room='storm'] .viewer { color: var(--straw); }
+.viewer-sheet { display: grid; place-items: center; padding: clamp(1rem, 3vw, 2.5rem); padding-bottom: 0; min-height: 0; }
+.viewer-sheet img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; object-fit: contain; cursor: zoom-in; }
+.close-up .viewer-sheet { display: block; overflow: auto; padding: 0; overscroll-behavior: contain; }
+.close-up .viewer-sheet img { max-width: none; max-height: none; cursor: grab; }
+.close-up .viewer-sheet img:active { cursor: grabbing; }
+.viewer-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 clamp(.75rem, 3vw, 2.25rem); padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); }
+.viewer-bar button { font: inherit; color: inherit; background: none; border: 0; padding: .55rem .3rem; cursor: pointer; text-underline-offset: .22em; }
+.viewer-bar button:hover { text-decoration: underline; text-decoration-color: var(--reed); text-decoration-thickness: 2px; }
+body:has(.viewer[open]) { overflow: hidden; }
+
+/* ---- The two close-up photographs ---- */
+.closer { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2rem, 4vw, 4rem) 2rem; align-items: end; }
+.closer h2 { grid-column: 1 / 5; align-self: start; }
+.closer .near { grid-column: 5 / 13; grid-row: 1 / 3; }
+.closer .far { grid-column: 1 / 5; }
+
+/* ---- Inner pages ---- */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 2rem; padding: 1.75rem var(--gutter) 0; }
+.top .name { font-size: 1.75rem; letter-spacing: -.01em; text-decoration: none; }
+.top + main > .room { padding-top: clamp(3.5rem, 10vh, 7rem); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 2rem var(--gutter) 2.25rem; }
+body[data-room='storm'] :is(.top, .foot) { color: var(--straw); }
+/* On these pages the ruled paper runs under everything. */
+body:has(.early) .paper::before { position: fixed; }
+
+.early { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(3.5rem, 8vw, 8rem) 2rem; align-items: center; }
+.early header { grid-column: 1 / 5; align-self: start; }
+.early header p { margin-top: 1.5rem; max-width: 28ch; }
+.e1 { grid-column: 5 / 13; } .e2 { grid-column: 1 / 7; } .e3 { grid-column: 9 / 12; }
+.q1 { grid-column: 1 / 6; } .e4 { grid-column: 7 / 13; }
+.e5 { grid-column: 2 / 7; } .e6 { grid-column: 9 / 12; }
+.e7 { grid-column: 1 / 7; } .q2 { grid-column: 8 / 13; }
+.e8 { grid-column: 7 / 13; } .e9 { grid-column: 1 / 6; grid-row: 6; } .e8 { grid-row: 6; }
+.e10 { grid-column: 1 / 5; align-self: end; } .e11 { grid-column: 6 / 13; }
+blockquote p { font-size: clamp(1.6rem, 2.5vw, 2.6rem); line-height: 1.2; text-wrap: pretty; }
+blockquote footer { margin-top: 1rem; }
+
+.statement { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2.5rem 2rem; align-items: start; }
+.statement h1 { grid-column: 1 / -1; font-size: clamp(3.2rem, 7.1vw, 8rem); }
+.statement .words { grid-column: 1 / 7; display: grid; gap: 1.1em; max-width: 36em; }
+.words p:first-child { font-size: clamp(1.6rem, 2.2vw, 2.2rem); line-height: 1.25; }
+.statement figure { grid-column: 8 / 13; }
+.cv { color: var(--soot); padding: 0 var(--gutter) clamp(5rem, 14vh, 9rem); display: grid; gap: clamp(3rem, 8vh, 5rem); }
+.cv section { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem 2rem; border-top: 1px solid #1a191755; padding-top: 1.5rem; }
+.cv h2 { grid-column: 1 / 6; font-size: clamp(1.9rem, 2.9vw, 3rem); }
+.cv dl { grid-column: 6 / 13; display: grid; gap: 1rem; }
+.cv dl div { display: grid; grid-template-columns: 4.5rem 1fr; }
+.cv dd { grid-column: 2; }
+.cv dt { grid-row: 1; }
+.lost { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; align-items: end; }
+.room.lost > figure { width: 100%; }
+.lost p { margin-top: 1.5rem; }
+
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  body { font-size: 1.2rem; }
+  .stage { grid-template-columns: 1fr; }
+  .view { order: -1; }
+  .view figure { padding: var(--gutter); }
+  .live .stage { grid-template-rows: 1fr 17.5rem; }
+  .label { padding: 1.25rem var(--gutter) 1.5rem; gap: 1rem; }
+  .label nav { order: 2; gap: 0 1.2rem; font-size: 1.1rem; }
+  .live .says > div { bottom: auto; top: 0; }
+  .label h1 { font-size: clamp(3.2rem, 15vw, 6rem); }
+  .says .first p { margin-top: .9rem; font-size: 1.15rem; max-width: 30ch; }
+  .says .look { font-size: 1.2rem; margin-top: .6rem; }
+  .says p { font-size: 1.4rem; max-width: 26ch; }
+  .pair, .sheets, .about { display: block; }
+  .pair figure + figure { margin: 4.5rem 0 0 18%; }
+  .sheets figure { margin-top: 3.5rem; }
+  .sheets .b { margin-right: 22%; }
+  .sheets .c { margin-left: 22%; }
+  .about div { margin-top: 2rem; }
+  .closer, .early, .statement, .lost { display: block; }
+  .closer figure, .statement figure, .lost figure { margin-top: 2.5rem; }
+  .closer .far { margin-left: 22%; }
+  .early > * + * { margin-top: 4rem; }
+  .early .e3, .early .e6 { margin-left: 30%; }
+  .early .e5, .early .e9 { margin-right: 15%; }
+  .early .e10 { margin-left: 15%; }
+  .statement .words { margin-top: 1.75rem; }
+  .cv section { display: block; }
+  .cv dl { margin-top: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before { transition: none !important; }
+}

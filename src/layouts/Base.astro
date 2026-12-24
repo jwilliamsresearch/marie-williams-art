@@ -1,0 +1,51 @@
+---
+import '@fontsource/linden-hill/400.css';
+import '@fontsource/linden-hill/400-italic.css';
+import '../styles/site.css';
+import Nav from '../components/Nav.astro';
+import Viewer from '../components/Viewer.astro';
+import { instagram } from '../data/works';
+interface Props { title: string; description: string; wall?: string; theme?: string; home?: boolean; index?: boolean }
+const { title, description, wall, theme = '#cdd1d6', home = false, index = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Marie Williams', jobTitle: 'Artist',
+  url: Astro.site!.href, sameAs: [instagram], workLocation: { '@type': 'Place', name: 'Nottinghamshire, England' },
+  alumniOf: ['The University of Nottingham', 'Nottingham Trent University'],
+};
+---
+<!doctype html>
+<html lang="en-GB" class="still">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {index ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={theme} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Marie Williams" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/share.jpg', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A painting of a river, yellow reeds and heavy cloud by Marie Williams" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {home && <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />}
+  </head>
+  <body data-room={wall}>
+    <a class="skip" href="#main">Skip to content</a>
+    {!home && <header class="top"><a class="name" href="/">Marie Williams</a><Nav /></header>}
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <p>Images and artwork © Marie Williams</p>
+      <Nav />
+    </footer>
+    <Viewer />
+  </body>
+</html>

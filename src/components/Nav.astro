@@ -1,0 +1,9 @@
+---
+import { instagram } from '../data/works';
+const here = Astro.url.pathname;
+const links = [['/', 'Work'], ['/early-drawings/', 'Early drawings'], ['/about/', 'About']];
+---
+<nav aria-label="Main">
+  {links.map(([href, name]) => <a href={href} aria-current={here === href ? 'page' : undefined}>{name}</a>)}
+  <a href={instagram}>Instagram</a>
+</nav>

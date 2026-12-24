@@ -1,0 +1,82 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Piece from '../components/Piece.astro';
+import { works } from '../data/works';
+const whole = works.river;
+const full = await getImage({ src: whole.img, width: whole.img.width, quality: 90 });
+---
+<Base home title="Marie Williams, contemporary landscape artist" description="Marie Williams is a contemporary painter working in oils and mixed media, inspired by travelling through the Nottinghamshire landscape.">
+  <section class="river" data-wall="cloud">
+    <div class="stage">
+      <div class="label">
+        <Nav />
+        <div class="says">
+          <div class="first on">
+            <h1><span>Marie</span> <span>Williams</span></h1>
+            <p>Paintings and drawings of the Nottinghamshire landscape.</p>
+          </div>
+          <div><p>She enjoys finding beauty in familiar places, pockets of wilderness on her doorstep.</p></div>
+          <div><p>Taking inspiration from nature she is constantly asking broader questions concerning land formation, boundaries and the effects of weathering.</p></div>
+          <div><p>As work develops and memories are made, it can signify a visceral response rather than a direct representation.</p><p class="look"><a class="piece" href={full.src} data-w={whole.img.width} data-h={whole.img.height} data-alt={whole.alt}>Look at the whole painting</a></p></div>
+        </div>
+      </div>
+      <div class="view">
+        <canvas aria-hidden="true"></canvas>
+        <figure>
+          <Image src={works.river.img} widths={[700, 1200, 1941]} sizes="(max-width: 820px) 92vw, 66vw" loading="eager" alt={works.river.alt} />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="room storm" data-wall="storm">
+    <Piece id="storm" sizes="(max-width: 820px) 92vw, 80vw" />
+  </section>
+
+  <section class="room dusk" data-wall="dusk">
+    <div class="pair">
+      <Piece id="wood" sizes="(max-width: 820px) 92vw, 54vw" />
+      <Piece id="turbine" sizes="(max-width: 820px) 75vw, 35vw" />
+    </div>
+  </section>
+
+  <section class="room closer" data-wall="cloud">
+    <h2>The river, close to</h2>
+    <Piece id="riverNear" class="near" sizes="(max-width: 820px) 92vw, 56vw" />
+    <Piece id="riverFar" class="far" sizes="(max-width: 820px) 75vw, 32vw" />
+  </section>
+
+  <section class="room paper" data-wall="paper">
+    <div class="sheets">
+      <header>
+        <h2>Before the landscapes, rooms</h2>
+        <p>Early drawings of beds, chairs, curtains and wardrobes, made on graph and lined paper.</p>
+        <p><a href="/early-drawings/">See all the early drawings</a></p>
+      </header>
+      <Piece id="curtains" class="a" sizes="(max-width: 820px) 92vw, 54vw" />
+      <Piece id="bed" class="b" sizes="(max-width: 820px) 70vw, 30vw" />
+      <Piece id="chairs" class="c" sizes="(max-width: 820px) 70vw, 30vw" />
+    </div>
+  </section>
+
+  <section class="room about" data-wall="cloud">
+    <h2>About Marie</h2>
+    <div>
+      <p>Marie Williams is a contemporary painter working in both oils and mixed media. The impetus for her work comes from travelling through the Nottinghamshire landscape.</p>
+      <p><a href="/about/">Read her statement and CV</a></p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { walkUp } from '../scripts/river';
+  // Walls change colour as each room reaches the middle of the screen.
+  document.documentElement.classList.remove('still');
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => { if (e.isIntersecting) document.body.dataset.room = (e.target as HTMLElement).dataset.wall; }),
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  document.querySelectorAll('[data-wall]').forEach((s) => io.observe(s));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) walkUp(document.querySelector('.river')!);
+</script>

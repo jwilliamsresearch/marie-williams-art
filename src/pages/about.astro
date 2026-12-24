@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Piece from '../components/Piece.astro';
+import { instagram } from '../data/works';
+const shows: [string, string[]][] = [
+  ['2019', ['MFA Degree Show: Mastered, Bonington Gallery, Nottingham']],
+  ['2018', ['Aftermath Exhibition, Nottingham Contemporary, Nottingham']],
+  ['2015', [
+    'Nottingham University Cedric Ford Art Prize and Exhibition, Surface Gallery, Nottingham',
+    'Exchange Building, Jubilee Campus, Nottingham University (Cedric Ford)',
+    'Centre for Advanced Studies, University Campus, Nottingham (Cedric Ford)',
+  ]],
+  ['2014', [
+    'Fine Art Degree Show, Nottingham University, Djanogly Art Gallery',
+    '5 Squared 2 Exhibition, Bohunk Institute, Nottingham',
+  ]],
+  ['2012', ['Cedric Ford Art Prize and Exhibition, Nottingham']],
+  ['2011', ['Cedric Ford Art Prize and Exhibition, Nottingham', 'Developing Interchange, 2014 Group, NSA, Nottingham']],
+];
+const training: [string, string[]][] = [
+  ['2019', ['MFA Fine Art, Nottingham Trent University']],
+  ['2014', ['First Class BA Honours Degree in Fine Art, The University of Nottingham']],
+];
+const awards: [string, string[]][] = [['2011', ['Cedric Ford Art Prize Winner']]];
+const cv: [string, [string, string[]][]][] = [['Group exhibitions', shows], ['Qualifications', training], ['Awards', awards]];
+---
+<Base wall="dusk" theme="#b9ada0" title="About Marie Williams, landscape artist in Nottinghamshire" description="Marie Williams draws outside in graphite, charcoal and soft pastel, and paints in oils and mixed media. Read her artist statement and CV.">
+  <div class="room dusk statement">
+    <h1>About Marie</h1>
+    <div class="words">
+      <p>Marie Williams is a contemporary painter working in both oils and mixed media. The impetus for her work comes from travelling through the Nottinghamshire landscape.</p>
+      <p>She enjoys finding beauty in familiar places, pockets of wilderness on her doorstep. Working directly in situ Marie gathers and records information by drawing outside using a range of media. Graphite, charcoal and soft pastels provides freedom for experimentation. The aim is to capture an emotion of being in a particular place.</p>
+      <p>Taking inspiration from nature she is constantly asking broader questions concerning land formation, boundaries and the effects of weathering.</p>
+      <p>As work develops and memories are made, it can signify a visceral response rather than a direct representation.</p>
+      <p>To ask about a work or see what she is making now, <a href={instagram}>find Marie on Instagram</a>.</p>
+    </div>
+    <Piece id="turbine" sizes="(max-width: 820px) 92vw, 38vw" />
+  </div>
+  <div class="cv" id="cv">
+    {cv.map(([name, rows]) => (
+      <section>
+        <h2>{name}</h2>
+        <dl>{rows.map(([y, items]) => <div><dt>{y}</dt>{items.map((i) => <dd>{i}</dd>)}</div>)}</dl>
+      </section>
+    ))}
+  </div>
+</Base>

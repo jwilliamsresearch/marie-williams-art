@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Piece from '../components/Piece.astro';
+---
+<Base index={false} wall="storm" theme="#20261f" title="Page not found, Marie Williams" description="This page does not exist.">
+  <div class="room storm lost">
+    <div><h1>This page isn’t here</h1><p><a href="/">Go to Marie’s work</a></p></div>
+    <Piece id="storm" sizes="(max-width: 820px) 92vw, 60vw" />
+  </div>
+</Base>
