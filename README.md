@@ -21,4 +21,13 @@ The home page moves in to the river painting as you scroll. `tools/align_details
 photographs with the photo of the whole painting, so the closer you get the more real paint you see. Re-run it if any
 of the three photos is replaced. Visitors who prefer reduced motion, or have no JavaScript, get the painting as a still.
 
+Each `<Walk>` on the home page is one of these camera moves; its `path` lists where to look and when.
+
+## Hosting
+
+GitHub Pages, through `.github/workflows/deploy.yml`. Keep the `CNAME` file in the root: while the repository's Pages
+source is "Deploy from a branch", deleting it disconnects janemarieart.com. That setting also causes a second build,
+"pages build and deployment", which fails harmlessly on every push. Switching Settings > Pages > Source to
+"GitHub Actions" stops it.
+
 Images and artwork © Marie Williams.

@@ -1,80 +1,120 @@
+export {};
 const box = document.querySelector<HTMLDialogElement>('.viewer')!;
 const sheet = box.querySelector<HTMLElement>('.viewer-sheet')!;
 const img = sheet.querySelector('img')!;
 const zoomBtn = box.querySelector<HTMLButtonElement>('[data-do=zoom]')!;
 const pieces = [...document.querySelectorAll<HTMLAnchorElement>('a.piece')];
-let at = 0, zoomed = false;
+let at = 0, W = 1, H = 1;
+let fit = 1, k = 1, x = 0, y = 0; // scale, and the picture's top-left corner in the sheet
 
-/** Zoomed size: the photo's own pixels, or 1.8x the fitted size if that is larger. */
-function zoom(on: boolean, px = 0.5, py = 0.5) {
-  zoomed = on;
-  box.classList.toggle('close-up', on);
-  zoomBtn.textContent = on ? 'Step back' : 'Look closer';
-  img.style.width = '';
-  if (!on) return;
-  img.style.width = 'auto';
-  box.classList.remove('close-up');
-  const fitted = Math.min(sheet.clientWidth / +pieces[at].dataset.w!, sheet.clientHeight / +pieces[at].dataset.h!) * +pieces[at].dataset.w!;
-  box.classList.add('close-up');
-  img.style.width = `${Math.max(+pieces[at].dataset.w!, fitted * 1.8)}px`;
-  sheet.scrollLeft = px * img.clientWidth - sheet.clientWidth / 2;
-  sheet.scrollTop = py * img.clientHeight - sheet.clientHeight / 2;
+const zoomed = () => k > fit * 1.02;
+const most = () => Math.max(fit * 3, 1.5);
+
+function place(glide = false) {
+  const sw = sheet.clientWidth, sh = sheet.clientHeight, w = W * k, h = H * k;
+  x = w <= sw ? (sw - w) / 2 : Math.min(0, Math.max(sw - w, x));
+  y = h <= sh ? (sh - h) / 2 : Math.min(0, Math.max(sh - h, y));
+  img.style.transition = glide ? '' : 'none';
+  img.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+  box.classList.toggle('close-up', zoomed());
+  zoomBtn.textContent = zoomed() ? 'Step back' : 'Look closer';
+}
+/** Zoom to scale `to`, keeping the point (px, py) of the sheet still. */
+function zoom(to: number, px = sheet.clientWidth / 2, py = sheet.clientHeight / 2, glide = true) {
+  to = Math.min(most(), Math.max(fit, to));
+  x = px - ((px - x) * to) / k;
+  y = py - ((py - y) * to) / k;
+  k = to;
+  place(glide);
+}
+function reset() {
+  const m = Math.min(sheet.clientWidth, sheet.clientHeight) * 0.04;
+  fit = Math.min((sheet.clientWidth - m * 2) / W, (sheet.clientHeight - m) / H);
+  k = fit;
+  place();
 }
 function show(n: number) {
   at = (n + pieces.length) % pieces.length;
-  zoom(false);
-  img.width = +pieces[at].dataset.w!;
-  img.height = +pieces[at].dataset.h!;
-  img.alt = pieces[at].dataset.alt ?? pieces[at].querySelector('img')?.alt ?? '';
-  img.src = pieces[at].href;
+  const p = pieces[at];
+  W = +p.dataset.w!; H = +p.dataset.h!;
+  img.removeAttribute('src');
+  img.width = W; img.height = H;
+  img.alt = p.dataset.alt ?? p.querySelector('img')?.alt ?? '';
+  img.src = p.href;
+  reset();
 }
-function open(n: number) {
-  show(n);
-  box.showModal();
-}
+const toggle = (px?: number, py?: number) => zoom(zoomed() ? fit : Math.max(fit * 2.2, Math.min(1, most())), px, py);
+
 pieces.forEach((p, n) => p.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  open(n);
+  box.showModal();
+  show(n);
 }));
 const act: Record<string, () => void> = {
   prev: () => show(at - 1),
   next: () => show(at + 1),
-  zoom: () => zoom(!zoomed),
+  zoom: () => toggle(),
   close: () => box.close(),
 };
 box.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-do]');
   if (b) act[b.dataset.do!]();
-  else if (e.target === sheet && !zoomed) box.close();
 });
 box.addEventListener('keydown', (e) => {
-  if (zoomed) return; // arrow keys pan the picture when zoomed in
-  if (e.key === 'ArrowRight') act.next();
-  if (e.key === 'ArrowLeft') act.prev();
+  const pan: Record<string, [number, number]> = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] };
+  if (e.key === '+' || e.key === '=') zoom(k * 1.4);
+  else if (e.key === '-') zoom(k / 1.4);
+  else if (zoomed() && pan[e.key]) { x += pan[e.key][0]; y += pan[e.key][1]; place(true); }
+  else if (e.key === 'ArrowRight') act.next();
+  else if (e.key === 'ArrowLeft') act.prev();
+  else return;
+  e.preventDefault();
 });
-box.addEventListener('close', () => zoom(false));
+new ResizeObserver(() => box.open && reset()).observe(sheet);
 
-// Click to look closer at that spot; drag to move around.
-let from: { x: number; y: number; l: number; t: number } | null = null, moved = false;
-img.addEventListener('pointerdown', (e) => {
-  moved = false;
-  if (zoomed && e.pointerType === 'mouse') {
-    from = { x: e.clientX, y: e.clientY, l: sheet.scrollLeft, t: sheet.scrollTop };
-    img.setPointerCapture(e.pointerId);
+const spot = (e: { clientX: number; clientY: number }): [number, number] => {
+  const r = sheet.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+};
+sheet.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoom(k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : e.ctrlKey ? 0.01 : 0.0022)), ...spot(e), false);
+}, { passive: false });
+
+// One finger or the mouse drags, two fingers pinch, a click or tap looks closer at that spot.
+const down = new Map<number, [number, number]>();
+let moved = false;
+sheet.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  if (!down.size) moved = false;
+  down.set(e.pointerId, spot(e));
+  sheet.setPointerCapture(e.pointerId);
+});
+sheet.addEventListener('pointermove', (e) => {
+  const was = down.get(e.pointerId);
+  if (!was) return;
+  const is = spot(e);
+  if (down.size === 2) {
+    const other = [...down].find(([id]) => id !== e.pointerId)![1];
+    const gap = (a: [number, number]) => Math.hypot(a[0] - other[0], a[1] - other[1]);
+    moved = true;
+    zoom((k * gap(is)) / Math.max(1, gap(was)), (is[0] + other[0]) / 2, (is[1] + other[1]) / 2, false);
+  } else {
+    if (!moved && Math.hypot(is[0] - was[0], is[1] - was[1]) < 5) return;
+    moved = true;
+    x += is[0] - was[0]; y += is[1] - was[1];
+    place();
   }
+  down.set(e.pointerId, is);
 });
-img.addEventListener('pointermove', (e) => {
-  if (!from) return;
-  if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > 4) moved = true;
-  sheet.scrollTo(from.l - (e.clientX - from.x), from.t - (e.clientY - from.y));
-});
-img.addEventListener('pointerup', () => (from = null));
-img.addEventListener('pointercancel', () => (from = null));
+const up = (e: PointerEvent) => {
+  if (!down.delete(e.pointerId) || down.size || moved || e.type === 'pointercancel') return;
+  const [px, py] = spot(e);
+  const on = px >= x && py >= y && px <= x + W * k && py <= y + H * k;
+  if (on) toggle(px, py);
+  else box.close();
+};
+sheet.addEventListener('pointerup', up);
+sheet.addEventListener('pointercancel', up);
 img.addEventListener('dragstart', (e) => e.preventDefault());
-img.addEventListener('click', (e) => {
-  if (moved) return;
-  const r = img.getBoundingClientRect();
-  zoom(!zoomed, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-});
-export {};

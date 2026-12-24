@@ -1,0 +1,28 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { works, type WorkId } from '../data/works';
+/**
+ * A painting you move through by scrolling.
+ * path: [scroll 0..1, view]. A view is 'fit' (the whole work on the wall), [x, y, height] as fractions of the work,
+ * or { in: n, s } to frame close-up layer n.
+ */
+export type Stop = [number, 'fit' | [number, number, number] | { in: number; s: number }];
+export interface Layer { src: string; x: number; y: number; w: number; h: number }
+interface Props { id: WorkId; wall: string; path: Stop[]; says?: number[]; length: number; side?: 'left' | 'right' | 'full'; layers?: Layer[]; src?: string; eager?: boolean; class?: string }
+const { id, wall, path, says = [], length, side = 'left', layers = [], src, eager = false, class: cls } = Astro.props;
+const { img, alt } = works[id];
+const whole = src ?? (await getImage({ src: img, width: img.width, quality: 88 })).src;
+const plan = JSON.stringify({ src: whole, w: img.width, h: img.height, path, says, layers });
+---
+<section class:list={['walk', side, cls]} data-wall={wall} data-plan={plan} style={`--length:${length}svh`}>
+  <div class="stage">
+    {side !== 'full' && <div class="label"><slot name="nav" /><div class="says"><slot /></div></div>}
+    {side === 'full' && <div class="says"><div class="on"></div><div><slot /></div></div>}
+    <div class="view">
+      <canvas aria-hidden="true"></canvas>
+      <figure>
+        <Image src={img} widths={[700, 1200, img.width]} sizes="(max-width: 820px) 92vw, 66vw" loading={eager ? 'eager' : 'lazy'} alt={alt} />
+      </figure>
+    </div>
+  </div>
+</section>

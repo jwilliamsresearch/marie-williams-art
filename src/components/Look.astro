@@ -1,0 +1,9 @@
+---
+import { getImage } from 'astro:assets';
+import { works, type WorkId } from '../data/works';
+interface Props { id: WorkId; text: string }
+const { id, text } = Astro.props;
+const { img, alt } = works[id];
+const full = await getImage({ src: img, width: img.width, quality: 90 });
+---
+<p class="look"><a class="piece" href={full.src} data-w={img.width} data-h={img.height} data-alt={alt}>{text}</a></p>
