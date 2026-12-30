@@ -1,21 +1,24 @@
-export {};
+import type { Work } from '../data/works';
+
 const box = document.querySelector<HTMLDialogElement>('.viewer')!;
 const sheet = box.querySelector<HTMLElement>('.viewer-sheet')!;
-const img = sheet.querySelector('img')!;
+const work = sheet.querySelector<HTMLElement>('.viewer-work')!;
+const img = work.querySelector('img')!;
 const zoomBtn = box.querySelector<HTMLButtonElement>('[data-do=zoom]')!;
 const pieces = [...document.querySelectorAll<HTMLAnchorElement>('a.piece')];
 let at = 0, W = 1, H = 1;
 let fit = 1, k = 1, x = 0, y = 0; // scale, and the picture's top-left corner in the sheet
 
 const zoomed = () => k > fit * 1.02;
-const most = () => Math.max(fit * 3, 1.5);
+// A work with close-up photographs laid over it can be looked at from nearer.
+const most = () => Math.max(fit * 3, work.children.length > 1 ? 2 : 1.5);
 
 function place(glide = false) {
   const sw = sheet.clientWidth, sh = sheet.clientHeight, w = W * k, h = H * k;
   x = w <= sw ? (sw - w) / 2 : Math.min(0, Math.max(sw - w, x));
   y = h <= sh ? (sh - h) / 2 : Math.min(0, Math.max(sh - h, y));
-  img.style.transition = glide ? '' : 'none';
-  img.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+  work.style.transition = glide ? '' : 'none';
+  work.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
   box.classList.toggle('close-up', zoomed());
   zoomBtn.textContent = zoomed() ? 'Step back' : 'Look closer';
 }
@@ -39,8 +42,16 @@ function show(n: number) {
   W = +p.dataset.w!; H = +p.dataset.h!;
   img.removeAttribute('src');
   img.width = W; img.height = H;
-  img.alt = p.dataset.alt ?? p.querySelector('img')?.alt ?? '';
+  img.alt = p.querySelector('img')?.alt ?? '';
   img.src = p.href;
+  const closer: NonNullable<Work['closer']> = JSON.parse(p.dataset.closer ?? '[]');
+  work.replaceChildren(img, ...closer.map((c) => {
+    const near = new Image();
+    near.alt = '';
+    near.src = c.src;
+    Object.assign(near.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
+    return near;
+  }));
   reset();
 }
 const toggle = (px?: number, py?: number) => zoom(zoomed() ? fit : Math.max(fit * 2.2, Math.min(1, most())), px, py);
@@ -117,4 +128,4 @@ const up = (e: PointerEvent) => {
 };
 sheet.addEventListener('pointerup', up);
 sheet.addEventListener('pointercancel', up);
-img.addEventListener('dragstart', (e) => e.preventDefault());
+work.addEventListener('dragstart', (e) => e.preventDefault());

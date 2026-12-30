@@ -1,77 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
-import Look from '../components/Look.astro';
 import Nav from '../components/Nav.astro';
 import Piece from '../components/Piece.astro';
-import Walk from '../components/Walk.astro';
-import river from '../data/river.json';
+import { instagram } from '../data/works';
 ---
 <Base home title="Marie Williams, contemporary landscape artist" description="Marie Williams is a contemporary painter working in oils and mixed media, inspired by travelling through the Nottinghamshire landscape.">
-  <Walk id="river" wall="cloud" eager length={560} src="/river/whole.webp" layers={river.details} says={[0.1, 0.46, 0.82]}
-    path={[[0, 'fit'], [0.06, 'fit'], [0.3, { in: 0, s: 0.86 }], [0.42, { in: 0, s: 0.86 }], [0.52, [0.49, 0.58, 0.61]], [0.62, { in: 1, s: 0.8 }], [0.76, { in: 1, s: 0.8 }], [0.95, 'fit'], [1, 'fit']]}>
-    <Nav slot="nav" />
-    <div class="first on">
-      <h1><span>Marie</span> <span>Williams</span></h1>
-      <p>Paintings and drawings of the Nottinghamshire landscape.</p>
+  <div class="walk">
+    <div class="stage">
+      <div class="top"><Nav /></div>
+      <div class="strip">
+        <div class="stand first">
+          <h1>Marie Williams</h1>
+          <div class="under"><p>Paintings and drawings of the Nottinghamshire landscape.</p></div>
+        </div>
+        <Piece id="river" tall={78} eager />
+
+        <div class="stand"><p>She enjoys finding beauty in familiar places, pockets of wilderness on her doorstep.</p></div>
+        <Piece id="riverNear" tall={56} />
+        <Piece id="riverFar" class="close" tall={34} />
+
+        <Piece id="storm" class="far" tall={68} />
+        <div class="stand"><p>Taking inspiration from nature she is constantly asking broader questions concerning land formation, boundaries and the effects of weathering.</p></div>
+
+        <Piece id="wood" tall={70} />
+        <div class="stand"><p>As work develops and memories are made, it can signify a visceral response rather than a direct representation.</p></div>
+
+        <Piece id="curtains" class="far" tall={44} />
+        <Piece id="bed" class="close" tall={34} />
+        <Piece id="chairs" class="close" tall={34} />
+        <section class="stand">
+          <h2>Before the landscapes, rooms</h2>
+          <div class="under">
+            <p>Early drawings of beds, chairs, curtains and wardrobes, made on graph and lined paper.</p>
+            <p><a href="/early-drawings/">See all the early drawings</a></p>
+          </div>
+        </section>
+
+        <section class="stand last">
+          <h2>About Marie</h2>
+          <div class="under">
+            <p>Marie Williams is a contemporary painter working in both oils and mixed media. The impetus for her work comes from travelling through the Nottinghamshire landscape.</p>
+            <p><a href="/about/">Read her statement and CV</a></p>
+            <p>To ask about a work, <a href={instagram}>find Marie on Instagram</a>.</p>
+          </div>
+        </section>
+        <Piece id="turbine" class="end" tall={66} />
+      </div>
     </div>
-    <div><p>She enjoys finding beauty in familiar places, pockets of wilderness on her doorstep.</p></div>
-    <div><p>Taking inspiration from nature she is constantly asking broader questions concerning land formation, boundaries and the effects of weathering.</p></div>
-    <div><p>As work develops and memories are made, it can signify a visceral response rather than a direct representation.</p><Look id="river" text="Look at the whole painting" /></div>
-  </Walk>
-
-  <Walk id="storm" wall="storm" side="full" length={440} says={[0.93]}
-    path={[[0, [0.62, 0.28, 0.5]], [0.3, [0.24, 0.66, 0.42]], [0.38, [0.24, 0.66, 0.42]], [0.64, [0.8, 0.76, 0.46]], [0.72, [0.8, 0.76, 0.46]], [0.95, 'fit'], [1, 'fit']]}>
-    <Look id="storm" text="Look at the whole painting" />
-  </Walk>
-
-  <Walk id="wood" wall="dusk" side="right" length={480} says={[0.48]}
-    path={[[0, 'fit'], [0.08, 'fit'], [0.28, [0.26, 0.4, 0.46]], [0.36, [0.26, 0.4, 0.46]], [0.52, [0.55, 0.4, 0.46]], [0.68, [0.82, 0.46, 0.46]], [0.76, [0.82, 0.46, 0.46]], [0.95, 'fit'], [1, 'fit']]}>
-    <div class="on"><p>Working directly in situ Marie gathers and records information by drawing outside using a range of media.</p></div>
-    <div><p>Graphite, charcoal and soft pastels provides freedom for experimentation.</p><Look id="wood" text="Look at the whole drawing" /></div>
-  </Walk>
-
-  <Walk id="turbine" wall="dusk" length={420}
-    path={[[0, 'fit'], [0.08, 'fit'], [0.32, [0.72, 0.3, 0.44]], [0.42, [0.72, 0.3, 0.44]], [0.66, [0.24, 0.84, 0.44]], [0.75, [0.24, 0.84, 0.44]], [0.95, 'fit'], [1, 'fit']]}>
-    <div class="on"><p>The aim is to capture an emotion of being in a particular place.</p><Look id="turbine" text="Look at the whole drawing" /></div>
-  </Walk>
-
-  <section class="room closer" data-wall="cloud">
-    <h2>The river, close to</h2>
-    <Piece id="riverNear" class="near" sizes="(max-width: 820px) 92vw, 56vw" />
-    <Piece id="riverFar" class="far" sizes="(max-width: 820px) 75vw, 32vw" />
-  </section>
-
-  <section class="room paper" data-wall="paper">
-    <div class="sheets">
-      <header>
-        <h2>Before the landscapes, rooms</h2>
-        <p>Early drawings of beds, chairs, curtains and wardrobes, made on graph and lined paper.</p>
-        <p><a href="/early-drawings/">See all the early drawings</a></p>
-      </header>
-      <Piece id="curtains" class="a" sizes="(max-width: 820px) 92vw, 54vw" />
-      <Piece id="bed" class="b" sizes="(max-width: 820px) 70vw, 30vw" />
-      <Piece id="chairs" class="c" sizes="(max-width: 820px) 70vw, 30vw" />
-    </div>
-  </section>
-
-  <section class="room about" data-wall="cloud">
-    <h2>About Marie</h2>
-    <div>
-      <p>Marie Williams is a contemporary painter working in both oils and mixed media. The impetus for her work comes from travelling through the Nottinghamshire landscape.</p>
-      <p><a href="/about/">Read her statement and CV</a></p>
-    </div>
-  </section>
+  </div>
 </Base>
-<script>
-  import { walk } from '../scripts/walk';
-  // Walls change colour as each room reaches the middle of the screen.
-  document.documentElement.classList.remove('still');
-  const io = new IntersectionObserver(
-    (es) => es.forEach((e) => { if (e.isIntersecting) document.body.dataset.room = (e.target as HTMLElement).dataset.wall; }),
-    { rootMargin: '-50% 0px -50% 0px' },
-  );
-  document.querySelectorAll('[data-wall]').forEach((s) => io.observe(s));
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll<HTMLElement>('.walk').forEach((s, n) => walk(s, n === 0));
-  }
-</script>
+<script>import '../scripts/along';</script>

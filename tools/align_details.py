@@ -39,5 +39,4 @@ for n, s, Z in ((2, .5, 3.4), (3, .25, 2.9)):
     Image.fromarray(rgba, "RGBA").save(OUT / f"detail-{n}.webp", quality=86, method=6)
     meta["details"].append({"src": f"/river/detail-{n}.webp", "x": float(x0), "y": float(y0), "w": float(x1 - x0), "h": float(y1 - y0)})
     print(n, int(inl.sum()), "of", len(m), size)
-Image.fromarray(a[..., ::-1]).save(OUT / "whole.webp", quality=88, method=6)
 (R / "src/data/river.json").write_text(json.dumps(meta, indent=2) + "\n")

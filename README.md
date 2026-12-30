@@ -11,17 +11,25 @@ Built with [Astro](https://astro.build). Pushing to `main` builds and publishes 
 ## Adding or captioning a work
 
 1. Put the photo in `src/assets/work/` (2000 px or wider is ideal).
-2. Add it to `src/data/works.ts` with a description for people who can't see it. `title`, `medium`, `size` and
-   `year` are optional, and a caption appears once any of them is filled in.
-3. Place it on a page with `<Piece id="..." />`.
+2. Add it to `src/data/works.ts` with a description for people who can't see it. `horizon` is how far down the picture
+   its horizon sits, from 0 (top) to 1 (bottom). `title`, `medium`, `size` and `year` are optional, and a caption
+   appears once any of them is filled in.
+3. Place it on a page with `<Piece id="..." />`. On the home page, `tall` sets its height as a percentage of the screen.
 
-## The opening
+## The line
 
-The home page moves in to the river painting as you scroll. `tools/align_details.py` lines up Marie's two close-up
+One pencil line runs through the site. Titles stand on it, and every work hangs so that its own horizon meets it.
+`tools/pencil.mjs` draws the line (`src/assets/pencil.svg`).
+
+On a wide screen with a mouse or trackpad, scrolling the home page walks sideways along the line
+(`src/scripts/along.ts`). On phones and tablets, with reduced motion, or without JavaScript, the works are stacked
+one above the other instead.
+
+## Looking closer
+
+Clicking a work opens it in the viewer. For the river painting, `tools/align_details.py` lines up Marie's two close-up
 photographs with the photo of the whole painting, so the closer you get the more real paint you see. Re-run it if any
-of the three photos is replaced. Visitors who prefer reduced motion, or have no JavaScript, get the painting as a still.
-
-Each `<Walk>` on the home page is one of these camera moves; its `path` lists where to look and when.
+of the three photos is replaced.
 
 ## Hosting
 

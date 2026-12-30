@@ -1,12 +1,11 @@
 ---
-import '@fontsource/linden-hill/400.css';
-import '@fontsource/linden-hill/400-italic.css';
+import '@fontsource-variable/ysabeau/wght.css';
 import '../styles/site.css';
 import Nav from '../components/Nav.astro';
 import Viewer from '../components/Viewer.astro';
 import { instagram } from '../data/works';
-interface Props { title: string; description: string; wall?: string; theme?: string; home?: boolean; index?: boolean }
-const { title, description, wall, theme = '#cdd1d6', home = false, index = true } = Astro.props;
+interface Props { title: string; description: string; home?: boolean; index?: boolean }
+const { title, description, home = false, index = true } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Marie Williams', jobTitle: 'Artist',
@@ -15,14 +14,14 @@ const person = {
 };
 ---
 <!doctype html>
-<html lang="en-GB" class="still">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {index ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content={theme} />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
@@ -37,14 +36,25 @@ const person = {
     <meta property="og:image:alt" content="A painting of a river, yellow reeds and heavy cloud by Marie Williams" />
     <meta name="twitter:card" content="summary_large_image" />
     {home && <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />}
+    {home && (
+      <script is:inline>
+        // Decided before the first paint, so the page never jumps. See scripts/along.ts.
+        (() => {
+          const wide = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 900px) and (min-height: 480px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+          const set = () => document.documentElement.classList.toggle('along', wide.matches);
+          wide.addEventListener('change', set);
+          set();
+        })();
+      </script>
+    )}
   </head>
-  <body data-room={wall}>
+  <body>
     <a class="skip" href="#main">Skip to content</a>
-    {!home && <header class="top"><a class="name" href="/">Marie Williams</a><Nav /></header>}
+    {!home && <div class="top"><a class="name" href="/">Marie Williams</a><Nav /></div>}
     <main id="main"><slot /></main>
     <footer class="foot">
       <p>Images and artwork © Marie Williams</p>
-      <Nav />
+      <a href={instagram}>Instagram</a>
     </footer>
     <Viewer />
   </body>

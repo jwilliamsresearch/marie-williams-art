@@ -1,16 +1,19 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import { works, type Work, type WorkId } from '../data/works';
-interface Props { id: WorkId; sizes: string; widths?: number[]; class?: string; note?: string }
-const { id, sizes, widths = [500, 900, 1400, 2048], class: cls, note } = Astro.props;
+/** `tall` is the height of the work, in hundredths of the screen, when it hangs on the line. */
+interface Props { id: WorkId; tall?: number; sizes?: string; class?: string; note?: string; eager?: boolean }
+const { id, tall = 60, class: cls, note, eager = false } = Astro.props;
 const w: Work = works[id];
-const own = w.img.width;
-const full = await getImage({ src: w.img, width: own, quality: 90 });
+const { width, height } = w.img;
+const { sizes = `(min-aspect-ratio: 1/1) and (min-width: 900px) ${Math.round((tall * width) / height)}vh, 92vw` } = Astro.props;
+const full = await getImage({ src: w.img, width, quality: 90 });
 const facts = [w.medium, w.size, w.year].filter(Boolean).join(', ');
 ---
-<figure class={cls}>
-  <a class="piece" href={full.src} data-w={own} data-h={w.img.height}>
-    <Image src={w.img} widths={[...widths.filter((x) => x < own), own]} sizes={sizes} quality={84} alt={w.alt} />
+<figure class:list={['work', cls]} style={`--f:${w.horizon ?? 0.5};--tall:${tall};--ratio:${(width / height).toFixed(4)}`}>
+  <a class="piece" href={full.src} data-w={width} data-h={height} data-closer={w.closer && JSON.stringify(w.closer)}>
+    <Image src={w.img} widths={[500, 900, 1400, width].filter((x) => x <= width)} sizes={sizes} quality={84} alt={w.alt}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
   </a>
   {(w.title || facts || note) && (
     <figcaption>{w.title && <cite>{w.title}</cite>}{w.title && facts && <br />}{facts}{note}</figcaption>

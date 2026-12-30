@@ -1,0 +1,14 @@
+---
+import Piece from './Piece.astro';
+import type { WorkId } from '../data/works';
+/** The top of an inner page: its title stands on the pencil line, which runs on to meet the horizon of a work. */
+interface Props { title: string; id: WorkId; tall?: number }
+const { title, id, tall = 62 } = Astro.props;
+---
+<header class="opening">
+  <div class="stand">
+    <h1>{title}</h1>
+    <div class="under"><slot /></div>
+  </div>
+  <Piece id={id} tall={tall} eager />
+</header>

@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import closeUps from './river.json';
 import river from '../assets/work/image1.jpg';
 import riverFar from '../assets/work/image2.jpg';
 import riverNear from '../assets/work/image3.jpg';
@@ -21,6 +22,10 @@ import falling from '../assets/early/work9.png';
 export interface Work {
   img: ImageMetadata;
   alt: string;
+  /** How far down the picture its horizon sits, 0 to 1. The pencil line meets the work here. */
+  horizon?: number;
+  /** Close-up photographs laid exactly over the work, so the viewer has more paint to show. */
+  closer?: { src: string; x: number; y: number; w: number; h: number }[];
   title?: string;
   medium?: string;
   size?: string;
@@ -30,12 +35,12 @@ export interface Work {
 const define = <K extends string>(w: Record<K, Work>) => w;
 
 export const works = define({
-  river: { img: river, alt: 'Painting of a pale river curving past yellow reeds and a dark wood, under heavy grey cloud. The near bank is built from thick, broken strokes of white, ochre and blue.' },
-  riverFar: { img: riverFar, alt: 'Close-up of the river painting: orange reeds flicking across a blue-grey sky, and ridges of yellow-green paint along the far bank.' },
-  riverNear: { img: riverNear, alt: 'Close-up of the river painting: thick white, ochre and deep blue paint scraped and scored with diagonal lines, with small touches of red.' },
-  storm: { img: storm, alt: 'Painting of storm cloud in brown, cream and black sweeping over dark green fields and patches of bright standing water.' },
-  wood: { img: wood, alt: 'Drawing of a dense black wood on white paper, with thin pencil wind turbines rising behind it and smudged violet, ochre and dark red below.' },
-  turbine: { img: turbine, alt: 'Drawing of a single pale wind turbine beyond a mass of black woodland, against a peach and grey sky.' },
+  river: { img: river, horizon: 0.49, closer: closeUps.details, alt: 'Painting of a pale river curving past yellow reeds and a dark wood, under heavy grey cloud. The near bank is built from thick, broken strokes of white, ochre and blue.' },
+  riverFar: { img: riverFar, horizon: 0.43, alt: 'Close-up of the river painting: orange reeds flicking across a blue-grey sky, and ridges of yellow-green paint along the far bank.' },
+  riverNear: { img: riverNear, horizon: 0.37, alt: 'Close-up of the river painting: thick white, ochre and deep blue paint scraped and scored with diagonal lines, with small touches of red.' },
+  storm: { img: storm, horizon: 0.597, alt: 'Painting of storm cloud in brown, cream and black sweeping over dark green fields and patches of bright standing water.' },
+  wood: { img: wood, horizon: 0.5, alt: 'Drawing of a dense black wood on white paper, with thin pencil wind turbines rising behind it and smudged violet, ochre and dark red below.' },
+  turbine: { img: turbine, horizon: 0.42, alt: 'Drawing of a single pale wind turbine beyond a mass of black woodland, against a peach and grey sky.' },
   curtains: { img: curtains, alt: 'Ink drawing on graph paper of patterned curtains hanging in a row, from solid black to bare outline.' },
   bed: { img: bed, alt: 'Drawing on graph paper of a bed seen from its foot, with chairs drawn over it in white.' },
   yellow: { img: yellow, alt: 'A bright yellow toy wardrobe with two round handles, lying on paper marked with charcoal.' },
